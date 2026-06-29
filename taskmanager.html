@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+Advanced Task Manager
+</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:
+linear-gradient(135deg,#003b8e,#005bea);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.container{
+width:100%;
+max-width:600px;
+background:white;
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+animation:fadeIn .7s ease;
+}
+
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(20px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+h1{
+text-align:center;
+margin-bottom:25px;
+color:#003b8e;
+font-size:35px;
+}
+
+.input-group{
+display:flex;
+gap:10px;
+margin-bottom:20px;
+}
+
+input{
+flex:1;
+padding:14px;
+border:2px solid #ddd;
+border-radius:10px;
+font-size:16px;
+outline:none;
+transition:.3s;
+}
+
+input:focus{
+border-color:#003b8e;
+}
+
+button{
+padding:14px 20px;
+border:none;
+background:#003b8e;
+color:white;
+border-radius:10px;
+cursor:pointer;
+font-size:15px;
+font-weight:bold;
+transition:.3s;
+}
+
+button:hover{
+background:#ffd000;
+color:#003b8e;
+transform:scale(1.05);
+}
+
+.task-stats{
+display:flex;
+justify-content:space-between;
+margin-bottom:20px;
+font-size:14px;
+color:#666;
+}
+
+ul{
+list-style:none;
+}
+
+li{
+background:#f7f9fc;
+padding:15px;
+border-radius:12px;
+margin-bottom:12px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+animation:slideIn .4s ease;
+}
+
+@keyframes slideIn{
+from{
+opacity:0;
+transform:translateX(-20px);
+}
+to{
+opacity:1;
+transform:translateX(0);
+}
+}
+
+.task-text{
+flex:1;
+font-size:16px;
+}
+
+.completed{
+text-decoration:line-through;
+opacity:.6;
+}
+
+.actions{
+display:flex;
+gap:8px;
+}
+
+.complete-btn{
+background:#28a745;
+}
+
+.delete-btn{
+background:#dc3545;
+}
+
+.complete-btn:hover{
+background:#1f8a39;
+color:white;
+}
+
+.delete-btn:hover{
+background:#b52a37;
+color:white;
+}
+
+.empty{
+text-align:center;
+color:#888;
+margin-top:15px;
+}
+
+@media(max-width:600px){
+
+.input-group{
+flex-direction:column;
+}
+
+button{
+width:100%;
+}
+
+li{
+flex-direction:column;
+align-items:flex-start;
+gap:10px;
+}
+
+.actions{
+width:100%;
+display:flex;
+justify-content:flex-end;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>
+Task Manager
+</h1>
+
+<div class="input-group">
+
+<input
+type="text"
+id="taskInput"
+placeholder="Enter your task...">
+
+<button onclick="addTask()">
+Add Task
+</button>
+
+</div>
+
+<div class="task-stats">
+
+<p>
+Total Tasks:
+<span id="totalTasks">0</span>
+</p>
+
+<p>
+Completed:
+<span id="completedTasks">0</span>
+</p>
+
+</div>
+
+<ul id="taskList"></ul>
+
+<p class="empty" id="emptyMessage">
+No tasks added yet.
+</p>
+
+</div>
+
+<script>
+
+const taskInput =
+document.getElementById("taskInput");
+
+const taskList =
+document.getElementById("taskList");
+
+const totalTasks =
+document.getElementById("totalTasks");
+
+const completedTasks =
+document.getElementById("completedTasks");
+
+const emptyMessage =
+document.getElementById("emptyMessage");
+
+let total = 0;
+let completed = 0;
+
+
+function updateStats(){
+
+totalTasks.textContent = total;
+
+completedTasks.textContent = completed;
+
+if(total === 0){
+
+emptyMessage.style.display = "block";
+
+}
+
+else{
+
+emptyMessage.style.display = "none";
+
+}
+
+}
+
+
+function addTask(){
+
+const taskText =
+taskInput.value.trim();
+
+if(taskText === ""){
+
+alert("Please enter a task.");
+
+return;
+
+}
+
+const li =
+document.createElement("li");
+
+const span =
+document.createElement("span");
+
+span.textContent = taskText;
+
+span.classList.add("task-text");
+
+const actions =
+document.createElement("div");
+
+actions.classList.add("actions");
+
+const completeBtn =
+document.createElement("button");
+
+completeBtn.textContent = "Complete";
+
+completeBtn.classList.add("complete-btn");
+
+completeBtn.onclick = function(){
+
+if(!span.classList.contains("completed")){
+
+span.classList.add("completed");
+
+completed++;
+
+updateStats();
+
+}
+
+};
+
+const deleteBtn =
+document.createElement("button");
+
+deleteBtn.textContent = "Delete";
+
+deleteBtn.classList.add("delete-btn");
+
+deleteBtn.onclick = function(){
+
+if(span.classList.contains("completed")){
+
+completed--;
+
+}
+
+li.remove();
+
+total--;
+
+updateStats();
+
+};
+
+actions.appendChild(completeBtn);
+
+actions.appendChild(deleteBtn);
+
+li.appendChild(span);
+
+li.appendChild(actions);
+
+taskList.appendChild(li);
+
+taskInput.value = "";
+
+total++;
+
+updateStats();
+
+}
+
+
+taskInput.addEventListener("keypress", function(e){
+
+if(e.key === "Enter"){
+
+addTask();
+
+}
+
+});
+
+updateStats();
+
+</script>
+
+</body>
+
+</html>
+```
+
